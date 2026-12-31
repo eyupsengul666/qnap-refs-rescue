@@ -1,0 +1,21 @@
+name: test
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y libfuse3-dev fuse3 pkg-config rsync shellcheck
+      - run: shellcheck -S warning tools/*.sh
+      - run: make CFLAGS="-O2 -g -Werror"
+      - run: make test-all
